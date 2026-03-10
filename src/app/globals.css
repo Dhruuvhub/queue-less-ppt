@@ -1,0 +1,261 @@
+@import "tailwindcss";
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* ── Design System Variables ── */
+:root {
+  --gold-base: #a78b71;
+  --gold-light: #c9b8a0;
+  --gold-hover: #e8d5b7;
+  --bg-dark: #0a0a0a;
+  --glass-bg: rgba(255, 255, 255, 0.03);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --transition-curve: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ── Base Reset ── */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: hidden;
+}
+
+body {
+  background-color: var(--bg-dark);
+  color: #ffffff;
+  font-family: var(--font-inter), system-ui, sans-serif;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ── Dot Grid Background ── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-dark);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--gold-base);
+  border-radius: 3px;
+}
+
+/* ── Selection ── */
+::selection {
+  background: rgba(167, 139, 113, 0.3);
+  color: #fff;
+}
+
+/* ── Glass Card Base ── */
+.glass-card {
+  background: var(--glass-bg);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--glass-border);
+  border-radius: 24px;
+  transition: all 0.5s var(--transition-curve);
+}
+
+.glass-card:hover {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(167, 139, 113, 0.2);
+  box-shadow: 0 0 40px rgba(167, 139, 113, 0.08);
+  transform: translateY(-2px);
+}
+
+.glass-card-sm {
+  background: var(--glass-bg);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  transition: all 0.5s var(--transition-curve);
+}
+
+.glass-card-sm:hover {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(167, 139, 113, 0.3);
+  box-shadow: 0 0 40px rgba(167, 139, 113, 0.12);
+  transform: translateY(-2px);
+}
+
+/* ── Gold Glow ── */
+.gold-glow {
+  box-shadow: 0 0 100px rgba(167, 139, 113, 0.2);
+}
+
+.gold-glow-sm {
+  box-shadow: 0 0 40px rgba(167, 139, 113, 0.15);
+}
+
+/* ── Live Status Pill ── */
+.live-pill {
+  background: var(--glass-bg);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--glass-border);
+  border-radius: 9999px;
+  padding: 8px 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #4ade80;
+  animation: pulse-glow 2s ease-in-out infinite;
+}
+
+@keyframes pulse-glow {
+
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.4);
+  }
+
+  50% {
+    box-shadow: 0 0 0 6px rgba(74, 222, 128, 0);
+  }
+}
+
+/* ── SVG Node Lines ── */
+.node-line {
+  stroke-width: 1.5;
+  stroke-dasharray: 6 12;
+  animation: dash-flow 4s linear infinite;
+}
+
+@keyframes dash-flow {
+  to {
+    stroke-dashoffset: -40;
+  }
+}
+
+/* ── Section Spacing ── */
+.section-padding {
+  padding: 140px 24px;
+}
+
+@media (min-width: 768px) {
+  .section-padding {
+    padding: 200px 64px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .section-padding {
+    padding: 240px 96px;
+  }
+}
+
+/* ── Gradient Text ── */
+.text-gold-gradient {
+  background: linear-gradient(135deg, var(--gold-light), var(--gold-base));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ── Heading Font ── */
+.font-heading {
+  font-family: var(--font-playfair), 'Playfair Display', serif;
+  font-style: normal;
+  font-weight: 800;
+}
+
+/* ── Section Label ── */
+.section-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: var(--gold-base);
+  font-weight: 500;
+  margin-bottom: 16px;
+}
+
+/* ── Timeline connector ── */
+.timeline-connector {
+  position: absolute;
+  left: 20px;
+  top: 40px;
+  bottom: 0;
+  width: 2px;
+  background: linear-gradient(to bottom, var(--gold-base), transparent);
+}
+
+/* ── Glow border on hover ── */
+.hover-glow-border {
+  position: relative;
+}
+
+.hover-glow-border::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  background: linear-gradient(135deg, rgba(167, 139, 113, 0.3), transparent, rgba(201, 184, 160, 0.2));
+  z-index: -1;
+  opacity: 0;
+  transition: opacity 0.5s var(--transition-curve);
+}
+
+.hover-glow-border:hover::after {
+  opacity: 1;
+}
+
+/* ── Floating animation ── */
+@keyframes float {
+
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+
+.animate-float-delayed {
+  animation: float 6s ease-in-out 2s infinite;
+}
+
+/* ── Stat counter ── */
+.stat-highlight {
+  font-size: clamp(2rem, 4vw, 3.5rem);
+  font-weight: 700;
+  background: linear-gradient(135deg, #fff, var(--gold-light));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
