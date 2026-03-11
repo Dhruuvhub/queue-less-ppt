@@ -3,6 +3,8 @@ import HeroSection from "@/components/HeroSection";
 import ProblemSection from "@/components/ProblemSection";
 import TargetUsers from "@/components/TargetUsers";
 import SolutionSection from "@/components/SolutionSection";
+import SwotAnalysis from "@/components/SwotAnalysis";
+import SdgImpact from "@/components/SdgImpact";
 import HowItWorks from "@/components/HowItWorks";
 import KeyFeatures from "@/components/KeyFeatures";
 import ChallengesSection from "@/components/ChallengesSection";
@@ -20,6 +22,8 @@ export default function Home() {
       <ProblemSection />
       <TargetUsers />
       <SolutionSection />
+      <SwotAnalysis />
+      <SdgImpact />
       <HowItWorks />
       <KeyFeatures />
       <ChallengesSection />

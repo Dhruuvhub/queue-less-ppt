@@ -9,6 +9,8 @@ const sectionIds = [
     "problem",
     "users",
     "solution",
+    "swot",
+    "sdg",
     "how-it-works",
     "features",
     "challenges",

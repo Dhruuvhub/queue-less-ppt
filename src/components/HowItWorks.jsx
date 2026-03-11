@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useInView } from "framer-motion";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { Ticket, MapPin, Bell, CheckCircle } from "lucide-react";
 
 const steps = [
@@ -31,9 +31,25 @@ const steps = [
     },
 ];
 
+const CARD_W = 240;
+const CARD_GAP = 28;
+
 export default function HowItWorks() {
     const ref = useRef(null);
     const isInView = useInView(ref, { once: true, margin: "-100px" });
+    // currentStep: how many cards have been dealt out (1 = only step 1)
+    const [currentStep, setCurrentStep] = useState(1);
+
+    const handleDeckClick = () => {
+        if (currentStep < steps.length) {
+            setCurrentStep((prev) => prev + 1);
+        }
+    };
+
+    // Total width of the dealt row so far
+    const rowWidth = currentStep * CARD_W + (currentStep - 1) * CARD_GAP;
+    // Starting X so the row is centered
+    const startX = -rowWidth / 2 + CARD_W / 2;
 
     return (
         <section
@@ -96,69 +112,89 @@ export default function HowItWorks() {
                     </motion.p>
                 </div>
 
-                {/* Steps Grid — 4 columns */}
+                {/* ───── Card stage ───── */}
                 <div
+                    onClick={currentStep < steps.length ? handleDeckClick : undefined}
                     style={{
-                        display: "grid",
-                        gridTemplateColumns: "repeat(4, 1fr)",
-                        gap: "24px",
                         position: "relative",
+                        height: "260px",
+                        display: "flex",
+                        justifyContent: "center",
+                        alignItems: "center",
+                        cursor: currentStep < steps.length ? "pointer" : "default",
                     }}
                 >
-                    {/* Connecting line behind cards */}
-                    <div
-                        style={{
-                            position: "absolute",
-                            top: "60px",
-                            left: "12.5%",
-                            right: "12.5%",
-                            height: "1px",
-                            background: "linear-gradient(90deg, transparent, rgba(167,139,113,0.25), rgba(167,139,113,0.25), transparent)",
-                            zIndex: 0,
-                        }}
-                    />
-
                     {steps.map((step, i) => {
                         const Icon = step.icon;
+                        const isDealt = i < currentStep;
+                        const isInDeck = !isDealt;
+                        // position in the remaining deck (0 = top)
+                        const deckPos = i - currentStep;
+
+                        /* ── dealt position: spread in a centered row ── */
+                        const dealtX = startX + i * (CARD_W + CARD_GAP);
+
+                        /* ── deck position: stacked behind the last dealt card with subtle offsets ── */
+                        const deckStackX = startX + (currentStep - 1) * (CARD_W + CARD_GAP);
+
+                        const targetX = isDealt ? dealtX : deckStackX + deckPos * 4;
+                        const targetY = isDealt ? 0 : deckPos * 5;
+                        const targetScale = isDealt ? 1 : 1 - deckPos * 0.03;
+                        const zIndex = isDealt ? 10 + i : 5 - deckPos;
+
                         return (
                             <motion.div
-                                key={i}
-                                initial={{ opacity: 0, y: 40 }}
-                                animate={isInView ? { opacity: 1, y: 0 } : {}}
-                                transition={{
-                                    duration: 0.6,
-                                    delay: 0.3 + i * 0.12,
-                                    ease: [0.25, 0.46, 0.45, 0.94],
+                                key={step.num}
+                                className="cursor-default"
+                                initial={{ x: 0, y: 20, opacity: 0, scale: 0.9 }}
+                                animate={{
+                                    x: targetX,
+                                    y: targetY,
+                                    opacity: 1,
+                                    scale: targetScale,
                                 }}
-                                className="group cursor-default"
+                                transition={{
+                                    duration: 0.7,
+                                    ease: [0.4, 0, 0.2, 1],
+                                }}
+                                whileHover={isDealt ? { y: -8 } : deckPos === 0 ? { y: targetY - 6 } : {}}
                                 style={{
-                                    position: "relative",
-                                    zIndex: 1,
-                                    padding: "32px 24px",
+                                    pointerEvents: "none",
+                                    position: "absolute",
+                                    width: `${CARD_W}px`,
+                                    minHeight: "220px",
                                     borderRadius: "22px",
                                     background: "rgba(255,255,255,0.03)",
-                                    border: "1px solid rgba(255,255,255,0.08)",
+                                    border: `1px solid ${isDealt ? "rgba(255,255,255,0.08)" : "rgba(255,255,255,0.06)"}`,
                                     backdropFilter: "blur(10px)",
                                     WebkitBackdropFilter: "blur(10px)",
-                                    textAlign: "center",
+                                    boxShadow: isInDeck
+                                        ? "0 20px 40px rgba(0,0,0,0.45)"
+                                        : "none",
                                     display: "flex",
                                     flexDirection: "column",
+                                    justifyContent: "center",
                                     alignItems: "center",
-                                    gap: "16px",
-                                    transition: "all 0.3s ease",
+                                    gap: "12px",
+                                    textAlign: "center",
+                                    padding: "24px 20px",
+                                    zIndex,
+                                    transition: "box-shadow 0.3s ease, border-color 0.3s ease",
+                                    filter: isInDeck && deckPos > 0 ? `blur(${deckPos * 1.5}px)` : "none",
                                 }}
                                 onMouseEnter={(e) => {
-                                    e.currentTarget.style.borderColor = "rgba(167,139,113,0.3)";
-                                    e.currentTarget.style.boxShadow = "0 0 50px rgba(167,139,113,0.2)";
-                                    e.currentTarget.style.transform = "translateY(-6px)";
+                                    if (isDealt) {
+                                        e.currentTarget.style.borderColor = "rgba(167,139,113,0.3)";
+                                        e.currentTarget.style.boxShadow = "0 0 50px rgba(167,139,113,0.25)";
+                                    }
                                 }}
                                 onMouseLeave={(e) => {
-                                    e.currentTarget.style.borderColor = "rgba(255,255,255,0.08)";
-                                    e.currentTarget.style.boxShadow = "none";
-                                    e.currentTarget.style.transform = "translateY(0)";
+                                    if (isDealt) {
+                                        e.currentTarget.style.borderColor = "rgba(255,255,255,0.08)";
+                                        e.currentTarget.style.boxShadow = "none";
+                                    }
                                 }}
                             >
-                                {/* Step number */}
                                 <div
                                     style={{
                                         fontFamily: "var(--font-inter), Inter, sans-serif",
@@ -166,51 +202,43 @@ export default function HowItWorks() {
                                         fontWeight: 600,
                                         letterSpacing: "0.1em",
                                         color: "#a78b71",
-                                        marginBottom: "4px",
                                     }}
                                 >
                                     STEP {step.num}
                                 </div>
-
-                                {/* Icon container */}
                                 <div
-                                    className="group-hover:scale-110 transition-transform duration-300"
                                     style={{
-                                        width: "56px",
-                                        height: "56px",
-                                        borderRadius: "16px",
+                                        width: "48px",
+                                        height: "48px",
+                                        borderRadius: "14px",
                                         background: "rgba(167,139,113,0.12)",
                                         display: "flex",
                                         alignItems: "center",
                                         justifyContent: "center",
                                     }}
                                 >
-                                    <Icon className="w-6 h-6 text-[#c9b8a0]" />
+                                    <Icon style={{ width: "22px", height: "22px", color: "#c9b8a0" }} />
                                 </div>
-
-                                {/* Title */}
-                                <h3
+                                <div
                                     style={{
                                         fontFamily: "var(--font-inter), Inter, sans-serif",
                                         fontWeight: 600,
-                                        fontSize: "16px",
+                                        fontSize: "15px",
                                         color: "rgba(255,255,255,0.9)",
                                     }}
                                 >
                                     {step.title}
-                                </h3>
-
-                                {/* Description */}
-                                <p
+                                </div>
+                                <div
                                     style={{
                                         fontFamily: "var(--font-inter), Inter, sans-serif",
-                                        fontSize: "13px",
+                                        fontSize: "12px",
                                         color: "rgba(255,255,255,0.4)",
-                                        lineHeight: 1.5,
+                                        lineHeight: 1.4,
                                     }}
                                 >
-                                    {step.desc}
-                                </p>
+                                    {isDealt ? step.desc : isInDeck && deckPos === 0 ? "Click to reveal →" : ""}
+                                </div>
                             </motion.div>
                         );
                     })}
